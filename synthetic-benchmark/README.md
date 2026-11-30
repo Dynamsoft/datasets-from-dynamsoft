@@ -71,12 +71,12 @@ Symbol recall is **84.96% (9,662 / 11,372)** for Dynamsoft, **49.38%
 its zbar build decodes 11 of the 24 symbologies, so 6,197 annotated symbols are
 outside its supported list. On the 11 formats all three readers share, recall is
 **94.26% (Dynamsoft)**, **76.39% (ZXing-C++)** and **76.89% (pyzbar)** over 5,175
-symbols. Neither reader returned a prediction on any of the 200 controls.
+symbols. None of the three readers returned a prediction on the 200 controls.
 
 The pyzbar wheel is a ctypes binding to whatever libzbar it finds: on Windows
 that is the `libzbar-64.dll` shipped inside the wheel (0.10.1, 2009), on Linux
-and macOS the system zbar (0.23.x), which also decodes PDF417. The runner records
-the library version in `run.json`. See [python/README.md](python/README.md) for
+and macOS the distribution's libzbar, which is a newer build and covers more
+symbologies. The runner records the library version in `run.json`. See [python/README.md](python/README.md) for
 the runner protocol. The Python ZXing wheel does not expose `tryHarder` or
 `maxNumberOfSymbols`, so its settings differ slightly from the native C++ runner
 even though the version is the same.
