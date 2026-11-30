@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from score import score_rows  # noqa: E402
 from validate import read_jsonl, require  # noqa: E402
 
-DECODERS = ("dynamsoft-dbr-python", "zxing-python")
+DECODERS = ("dynamsoft-dbr-python", "zxing-python", "pyzbar-python")
 PROTOCOL = "synthetic-python-score-v1"
 
 

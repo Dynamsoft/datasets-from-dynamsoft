@@ -4,12 +4,19 @@
   "selection": "all",
   "source_images": 8000,
   "manifest_sha256": "588e834e2343ce69eb8ceaba0995898d2b51d0f42f66eac8868652c30040e077",
-  "results_sha256": "84d3007ca7436c4d9e4d524b8e6599162ac61f01b85c3fb29b7d3b578463919d",
+  "results_sha256": "2003ab9980627b8f07f83d6354f8b744b0352d09e2fbeb8521f866b1d9f1e8e4",
   "images": 8000,
   "warmup_calls_per_sdk": 24,
   "order_seed": 20261119,
   "decoder_processes": 1,
   "repetitions": 1,
+  "decoded_in_this_pass": [
+    "pyzbar-python"
+  ],
+  "reused_decoders": [
+    "dynamsoft-dbr-python",
+    "zxing-python"
+  ],
   "environment": {
     "os": "Windows 11",
     "architecture": "amd64",
@@ -18,6 +25,8 @@
     "python": "3.14.4",
     "zxing_cpp": "3.1.1",
     "dynamsoft_capture_vision_bundle": "3.6.5000",
+    "pyzbar": "0.1.9",
+    "zbar": "0.10",
     "opencv": "5.0.0.93",
     "numpy": "2.5.4"
   },
@@ -85,6 +94,30 @@
         "MAXICODE",
         "MICRO_QR",
         "PDF_417",
+        "QR_CODE",
+        "UPC_A",
+        "UPC_E"
+      ]
+    },
+    "pyzbar-python": {
+      "version": "0.1.9",
+      "runtime_configuration": "",
+      "settings": {
+        "input": "the same BGR ndarray as cv2.imread returns; zbar converts it to 8-bit luminance internally",
+        "symbols": "every symbology this zbar build ships with; pyzbar exposes no binarizer, rotation or multi-symbol controls",
+        "threads": "zbar decodes on the calling thread",
+        "libzbar": "0.10",
+        "label_normalization": "I25 is reported as ITF; a leading-zero EAN-13 that matches the UPC-E expansion pattern is reported as UPC_E"
+      },
+      "supported_formats": [
+        "CODABAR",
+        "CODE_128",
+        "CODE_39",
+        "CODE_93",
+        "EAN_13",
+        "EAN_8",
+        "GS1_128",
+        "ITF",
         "QR_CODE",
         "UPC_A",
         "UPC_E"

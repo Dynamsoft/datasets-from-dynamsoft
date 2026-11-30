@@ -3,8 +3,8 @@
 The protocol mirrors ``native/main.cpp`` and ``browser/web/benchmark.js``:
 
 * the verified manifest is the only source of images and ground truth;
-* each JPEG is loaded once with OpenCV and the same ndarray is handed to both
-  readers, so image loading never enters the decode clock;
+* each JPEG is loaded once with OpenCV and the same ndarray is handed to every
+  reader, so image loading never enters the decode clock;
 * each reader gets 24 warm-up calls before the measured pass;
 * decoder order is shuffled per image with a seeded PRNG;
 * one JSONL record per (image, decoder) records the decode call, its timing,
@@ -43,11 +43,24 @@ from dynamsoft_capture_vision_bundle import (  # noqa: E402
 
 DBR_NAME = "dynamsoft-dbr-python"
 ZXING_NAME = "zxing-python"
-DECODERS = (DBR_NAME, ZXING_NAME)
+PYZBAR_NAME = "pyzbar-python"
+DECODERS = (DBR_NAME, ZXING_NAME, PYZBAR_NAME)
 TEMPLATE_NAME = "ReadBarcodes_Default"
 ZXING_FORMAT_NAMES = ("Aztec", "Codabar", "Code128", "Code39", "Code93", "DataMatrix",
                       "EAN13", "EAN8", "ITF", "MaxiCode", "MicroQRCode", "PDF417",
                       "QRCode", "UPCA", "UPCE")
+# zbar names its own symbologies; map them onto the dataset vocabulary so the
+# shared matcher compares like with like.
+PYZBAR_FORMAT_NAMES = {"CODABAR": "CODABAR", "CODE128": "CODE_128", "CODE39": "CODE_39",
+                       "CODE93": "CODE_93", "EAN13": "EAN_13", "EAN8": "EAN_8",
+                       "I25": "ITF", "QRCODE": "QR_CODE", "UPCA": "UPC_A",
+                       "UPCE": "UPC_E", "PDF417": "PDF_417", "DATABAR": "GS1_DATABAR",
+                       "DATABAR_EXP": "GS1_DATABAR_EXP", "SQCODE": "SQ_CODE"}
+# Symbologies the zbar build shipped in the Windows pyzbar wheel can report.
+# GS1_128 arrives as CODE_128 with an unpadded GS1 payload, and UPC-E arrives as
+# the expanded EAN-13, so both are scored through the rules above.
+PYZBAR_SUPPORTED_FORMATS = ("CODABAR", "CODE_128", "CODE_39", "CODE_93", "EAN_13",
+                            "EAN_8", "GS1_128", "ITF", "QR_CODE", "UPC_A", "UPC_E")
 PRESET_FILE = ROOT / "native/config/dynamsoft-preset.json"
 
 
@@ -63,12 +76,40 @@ def require(condition, message: str) -> None:
 
 
 def supported_formats() -> dict[str, list[str]]:
-    """Reuse the native symbology coverage table for the two Python bindings."""
+    """Reuse the native symbology coverage table, plus pyzbar's own build coverage."""
     coverage = json.loads((ROOT / "native/symbologies.json").read_text(encoding="utf-8"))
     return {
         ZXING_NAME: sorted(fmt for fmt, values in coverage.items() if values[0]),
         DBR_NAME: sorted(fmt for fmt, values in coverage.items() if values[1]),
+        PYZBAR_NAME: sorted(PYZBAR_SUPPORTED_FORMATS),
     }
+
+
+def zbar_version() -> str:
+    """Read the version of the libzbar bundled with pyzbar."""
+    import ctypes
+
+    from pyzbar import wrapper
+
+    major, minor = ctypes.c_uint(), ctypes.c_uint()
+    wrapper.zbar_version(ctypes.byref(major), ctypes.byref(minor))
+    return f"{major.value}.{minor.value}"
+
+
+def is_upce_expansion(body: str) -> bool:
+    """True when a 12-digit UPC-A body is the expansion of some UPC-E symbol.
+
+    zbar decodes UPC-E and reports the expanded EAN-13, so the payload is right
+    but the symbology label would be wrong. The three zero patterns below are
+    the ones ``validate.expand_upce`` can produce.
+    """
+    if len(body) != 12 or not body.isdigit():
+        return False
+    if body[4:8] == "0000" and body[3] in "012":
+        return True
+    if body[4:9] == "00000":
+        return True
+    return body[6:10] == "0000" and body[10] in "56789"
 
 
 class DynamsoftReader:
@@ -170,6 +211,50 @@ class ZxingReader:
             return [], time.perf_counter_ns() - begin, f"decoder_error: {exc}"
 
 
+class PyzbarReader:
+    """pyzbar, the ctypes binding to libzbar."""
+
+    def __init__(self) -> None:
+        try:
+            from pyzbar import pyzbar as zbar
+        except Exception as exc:  # missing wheel, or a libzbar that will not load
+            raise RuntimeError(f"pyzbar is not usable: {exc}") from exc
+        self.zbar = zbar
+        self.version = package_version("pyzbar")
+        self.libzbar = zbar_version()
+
+    @property
+    def settings(self) -> dict:
+        return {"input": "the same BGR ndarray as cv2.imread returns; zbar converts it "
+                         "to 8-bit luminance internally",
+                "symbols": "every symbology this zbar build ships with; pyzbar exposes no "
+                           "binarizer, rotation or multi-symbol controls",
+                "threads": "zbar decodes on the calling thread",
+                "libzbar": self.libzbar,
+                "label_normalization": "I25 is reported as ITF; a leading-zero EAN-13 that "
+                                       "matches the UPC-E expansion pattern is reported as UPC_E"}
+
+    def decode(self, image):
+        begin = time.perf_counter_ns()
+        try:
+            symbols = self.zbar.decode(image)
+            decode_ns = time.perf_counter_ns() - begin
+            predictions = []
+            for symbol in symbols:
+                fmt = PYZBAR_FORMAT_NAMES.get(str(symbol.type), str(symbol.type))
+                text = symbol.data.decode("utf-8", "replace")
+                if fmt == "EAN_13" and len(text) == 13 and text[0] == "0" and is_upce_expansion(text[1:]):
+                    fmt = "UPC_E"
+                predictions.append({
+                    "format": fmt,
+                    "text": text,
+                    "raw_bytes_hex": bytes(symbol.data).hex(),
+                })
+            return predictions, decode_ns, None
+        except Exception as exc:
+            return [], time.perf_counter_ns() - begin, f"decoder_error: {exc}"
+
+
 def environment() -> dict:
     return {
         "os": f"{platform.system()} {platform.release()}",
@@ -179,6 +264,8 @@ def environment() -> dict:
         "python": platform.python_version(),
         "zxing_cpp": package_version("zxing-cpp"),
         "dynamsoft_capture_vision_bundle": package_version("dynamsoft-capture-vision-bundle"),
+        "pyzbar": package_version("pyzbar"),
+        "zbar": zbar_version(),
         "opencv": package_version("opencv-python"),
         "numpy": package_version("numpy"),
     }
@@ -194,7 +281,13 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=20261119)
     parser.add_argument("--limit", type=int, default=0, help="Smoke-test prefix size; 0 runs the whole corpus")
     parser.add_argument("--resume", action="store_true", help="Skip (sample, decoder) pairs already in results.jsonl")
+    parser.add_argument("--decoders", default=",".join(DECODERS),
+                        help="Comma-separated subset to decode; the others keep their recorded metadata")
     args = parser.parse_args()
+
+    selected = tuple(name.strip() for name in args.decoders.split(",") if name.strip())
+    require(bool(selected) and all(name in DECODERS for name in selected),
+            f"Unknown decoder in --decoders {args.decoders}; expected a subset of {', '.join(DECODERS)}")
 
     dataset = args.dataset
     inventory = json.loads((dataset / "inventory.json").read_text(encoding="utf-8"))
@@ -207,9 +300,15 @@ def main() -> None:
         samples = samples[:args.limit]
     require(args.limit or len(samples) == 8000, "Expected the complete 8,000-image corpus")
 
-    license_key = args.license_key or args.license_file.read_text(encoding="utf-8").strip()
-    require(bool(license_key), "A Dynamsoft license is required")
-    readers = {DBR_NAME: DynamsoftReader(license_key), ZXING_NAME: ZxingReader()}
+    readers = {}
+    if DBR_NAME in selected:
+        license_key = args.license_key or args.license_file.read_text(encoding="utf-8").strip()
+        require(bool(license_key), "A Dynamsoft license is required")
+        readers[DBR_NAME] = DynamsoftReader(license_key)
+    if ZXING_NAME in selected:
+        readers[ZXING_NAME] = ZxingReader()
+    if PYZBAR_NAME in selected:
+        readers[PYZBAR_NAME] = PyzbarReader()
 
     args.output.mkdir(parents=True, exist_ok=True)
     results_file = args.output / "results.jsonl"
@@ -218,30 +317,32 @@ def main() -> None:
         completed = {(row["sample_id"], row["decoder"]) for row in read_jsonl(results_file)}
         print(f"Resuming: {len(completed):,} existing records", flush=True)
 
-    # Warm up both readers on the first images, outside the measured pass.
-    warmup_successes = {name: 0 for name in DECODERS}
+    # Warm up every reader that runs in this pass on the first images.
+    warmup_successes = {name: 0 for name in selected}
     warmup_images = min(args.warmup, len(samples))
     for sample in samples[:warmup_images]:
         image = cv2.imread(str(dataset / sample["relative_path"]), cv2.IMREAD_COLOR)
         if image is None:
             continue
-        for name in DECODERS:
+        for name in selected:
             _, _, error = readers[name].decode(image)
             warmup_successes[name] += int(error is None)
-    for name in DECODERS:
+    for name in selected:
         require(warmup_successes[name] > 0, f"{name} failed every warm-up call")
 
     rng = random.Random(args.seed)
     partial = args.output / "results.jsonl.partial"
-    if args.resume and results_file.exists():
+    resumed = args.resume and results_file.exists()
+    if resumed:
         partial.write_bytes(results_file.read_bytes())
-    with partial.open("w", encoding="utf-8", newline="\n") as sink:
+    # Append to the copied records so a resumed pass keeps the decoders it skips.
+    with partial.open("a" if resumed else "w", encoding="utf-8", newline="\n") as sink:
         for index, sample in enumerate(samples, start=1):
             key = sample["sample_id"]
             begin = time.perf_counter_ns()
             image = cv2.imread(str(dataset / sample["relative_path"]), cv2.IMREAD_COLOR)
             load_ns = time.perf_counter_ns() - begin
-            order = list(DECODERS)
+            order = list(selected)
             rng.shuffle(order)
             for name in order:
                 if (key, name) in completed:
@@ -260,9 +361,23 @@ def main() -> None:
                 print(f"Decoded {index:,} / {len(samples):,} images", flush=True)
     partial.replace(results_file)
 
-    versions = {name: readers[name].version for name in DECODERS}
     coverage = supported_formats()
     env = environment()
+    previous = {}
+    if (args.output / "run.json").exists():
+        previous = json.loads((args.output / "run.json").read_text(encoding="utf-8"))
+    decoder_metadata = {}
+    for name in DECODERS:
+        if name in readers:
+            decoder_metadata[name] = {"version": readers[name].version, "runtime_configuration": "",
+                                      "settings": readers[name].settings,
+                                      "supported_formats": coverage[name]}
+        else:
+            if name in previous.get("decoders", {}):
+                decoder_metadata[name] = previous["decoders"][name]
+            else:
+                require(bool(args.limit),
+                        f"No recorded metadata for {name}; decode it once before reusing it")
     run_metadata = {
         "schema": "synthetic-python-run-v1",
         "dataset_schema": inventory["schema"],
@@ -275,17 +390,15 @@ def main() -> None:
         "order_seed": args.seed,
         "decoder_processes": 1,
         "repetitions": 1,
+        "decoded_in_this_pass": list(selected),
+        "reused_decoders": [name for name in DECODERS if name not in readers],
         "environment": env,
-        "decoders": {
-            DBR_NAME: {"version": versions[DBR_NAME], "runtime_configuration": "",
-                       "settings": readers[DBR_NAME].settings, "supported_formats": coverage[DBR_NAME]},
-            ZXING_NAME: {"version": versions[ZXING_NAME], "runtime_configuration": "",
-                         "settings": readers[ZXING_NAME].settings, "supported_formats": coverage[ZXING_NAME]},
-        },
+        "decoders": decoder_metadata,
     }
     (args.output / "run.json").write_text(json.dumps(run_metadata, indent=2) + "\n", encoding="utf-8")
     (args.output / "environment.json").write_text(json.dumps(env, indent=2) + "\n", encoding="utf-8")
-    print(f"Complete: {len(samples):,} images across {len(DECODERS)} readers", flush=True)
+    print(f"Complete: {len(samples):,} images across {len(DECODERS)} readers "
+          f"({len(selected)} decoded in this pass)", flush=True)
 
 
 if __name__ == "__main__":

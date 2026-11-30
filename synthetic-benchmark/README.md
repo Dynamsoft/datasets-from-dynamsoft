@@ -53,18 +53,33 @@ from BarcodeBatch.
 
 ## Python results
 
-Measured in one process on Windows 11 with Python 3.14.4, `zxing-cpp` 3.1.1 and
-`dynamsoft-capture-vision-bundle` 3.6.5000 (DBR 11.6.50.1028). Both readers
-receive the same OpenCV ndarray and use `BF_ALL` / the native format list.
+Measured in one process on Windows 11 with Python 3.14.4, `zxing-cpp` 3.1.1,
+`pyzbar` 0.1.9 (libzbar 0.10.1) and `dynamsoft-capture-vision-bundle` 3.6.5000
+(DBR 11.6.50.1028). All three readers receive the same OpenCV ndarray; Dynamsoft
+uses `BF_ALL`, ZXing the native format list, and zbar every symbology its build
+ships with.
 
 | Decoder | Correct images | Image accuracy | Wrong-read images | No read | Incomplete | Mean | Median | P95 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Dynamsoft Barcode Reader (Python) | 6,701 / 8,000 | 83.76% | 103 | 827 | 369 | 51.88 ms | 26.06 ms | 152.30 ms |
 | ZXing-C++ (Python) | 3,852 / 8,000 | 48.15% | 56 | 3,828 | 264 | 14.12 ms | 10.53 ms | 43.57 ms |
+| PyZBar (Python) | 2,657 / 8,000 | 33.21% | 123 | 4,987 | 233 | 17.96 ms | 11.32 ms | 65.14 ms |
 
-See [python/README.md](python/README.md) for the runner protocol. The Python
-wheel does not expose `tryHarder` or `maxNumberOfSymbols`, so its ZXing settings
-differ slightly from the native C++ runner even though the version is the same.
+Symbol recall is **84.96% (9,662 / 11,372)** for Dynamsoft, **49.38%
+(5,616 / 11,372)** for ZXing-C++ and **34.99% (3,979 / 11,372)** for pyzbar, at
+98.88%, 98.93% and 95.60% precision. Most of pyzbar's gap is format coverage:
+its zbar build decodes 11 of the 24 symbologies, so 6,197 annotated symbols are
+outside its supported list. On the 11 formats all three readers share, recall is
+**94.26% (Dynamsoft)**, **76.39% (ZXing-C++)** and **76.89% (pyzbar)** over 5,175
+symbols. Neither reader returned a prediction on any of the 200 controls.
+
+The pyzbar wheel is a ctypes binding to whatever libzbar it finds: on Windows
+that is the `libzbar-64.dll` shipped inside the wheel (0.10.1, 2009), on Linux
+and macOS the system zbar (0.23.x), which also decodes PDF417. The runner records
+the library version in `run.json`. See [python/README.md](python/README.md) for
+the runner protocol. The Python ZXing wheel does not expose `tryHarder` or
+`maxNumberOfSymbols`, so its settings differ slightly from the native C++ runner
+even though the version is the same.
 
 ## Android results
 
@@ -255,7 +270,10 @@ python report.py --python-run results/python
 
 `--resume` continues an interrupted pass; `--limit N` runs a smoke test. The
 runner checks the manifest SHA-256 before decoding and records the raw results
-SHA-256 in `run.json`.
+SHA-256 in `run.json`. `--decoders` takes a comma-separated subset of
+`dynamsoft-dbr-python`, `zxing-python` and `pyzbar-python`; the readers you skip
+keep the metadata block recorded by their own pass, so adding a reader later does
+not require re-decoding the ones you already ran.
 
 The native runner loads each image once as RGB and passes the same frame to
 every SDK. It runs 24 warm-up calls per SDK, shuffles reader order per image with

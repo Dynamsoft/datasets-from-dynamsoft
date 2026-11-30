@@ -24,6 +24,7 @@ NAMES = {
     "zxing-wasm": "zxing-wasm",
     "dynamsoft-dbr-python": "Dynamsoft Barcode Reader (Python)",
     "zxing-python": "ZXing-C++ (Python)",
+    "pyzbar-python": "PyZBar (Python)",
 }
 
 
@@ -62,8 +63,8 @@ def create_report(dataset, output, run=None, browser_runs=None, python_runs=None
         summary, samples, rows = score_python_run(dataset, python_runs[0])
         runtime = "Python"
         other_runtime = "C++ / Linux"
-        protocol_note = ("Each image is loaded once with OpenCV and the same array is handed to both "
-                         "Python readers. The decode timer covers the reader call and the input "
+        protocol_note = ("Each image is loaded once with OpenCV and the same array is handed to every "
+                         "Python reader. The decode timer covers the reader call and the input "
                          "conversion it requires.")
         other_report = ROOT / "review/index.html"
     elif browser_runs:
