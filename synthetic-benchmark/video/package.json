@@ -1,0 +1,9 @@
+{
+  "name": "orvmb-compare-lab",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Static browser benchmark: Dynamsoft Barcode Reader vs Scandit Data Capture on images, videos and live/virtual cameras.",
+  "scripts": {
+    "start": "python -m http.server 8787"
+  }
+}

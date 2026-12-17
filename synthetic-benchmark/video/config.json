@@ -1,0 +1,9 @@
+{
+  "dynamsoftLicenseKey": "DLS2eyJoYW5kc2hha2VDb2RlIjoiMjAwMDAxLTE2NDk4Mjk3OTI2MzUiLCJvcmdhbml6YXRpb25JRCI6IjIwMDAwMSIsInNlc3Npb25QYXNzd29yZCI6IndTcGR6Vm05WDJrcEQ5YUoifQ==",
+  "scanditLicenseKey": "",
+  "dbrTemplate": "ReadBarcodes_SpeedFirst",
+  "defaultSampleIntervalMs": 400,
+  "dynamsoftVersion": "11.6.6000",
+  "scanditVersion": "8.7.5",
+  "notes": "Bundled Dynamsoft key is a 24-hour trial key (DBR Web 11.6.6000); for a 30-day trial, request your own Dynamsoft license key and paste it in Settings. No Scandit license key is bundled: paste your own Scandit Web SDK (platform: Web) key in Settings. Keys saved in Settings stay in the browser localStorage only. The app is a static site (no server required); Web SDK JavaScript is loaded online from jsDelivr (Dynamsoft 11.6.6000, Scandit 8.7.5). Default DBR template is ReadBarcodes_SpeedFirst."
+}

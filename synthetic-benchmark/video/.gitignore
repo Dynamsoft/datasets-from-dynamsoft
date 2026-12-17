@@ -1,0 +1,11 @@
+# Generated comparison reports
+reports/*
+!reports/.gitkeep
+
+# Local screen recording (article demo is hosted with the Codepool post)
+compare.mp4
+
+# Local test screenshots / temporary tooling
+tools/_*
+node_modules/
+*.log

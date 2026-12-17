@@ -1,0 +1,409 @@
+{
+  "benchmark": "ORVMB",
+  "version": "1.0.0",
+  "title_zh": "开源可复现实景视频流移动端基准测试",
+  "title_en": "OPEN REAL-SCENE VIDEO-STREAM MOBILE BENCHMARK",
+  "release_date": "2026-12-16",
+  "master_clip": "ORVMB_v1.0_master_clean_1080p30.mp4",
+  "launch_clip": "ORVMB_v1.0_launch_en_1080p30.mp4",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration_s": 96.0,
+    "frames": 2880
+  },
+  "master_timeline": {
+    "esl": {
+      "start": 0.0,
+      "end": 34.0
+    },
+    "apparel": {
+      "start": 34.0,
+      "end": 64.0
+    },
+    "lowlight": {
+      "start": 64.0,
+      "end": 96.0
+    }
+  },
+  "total_targets": 33,
+  "symbology_counts": {
+    "EAN-13": 16,
+    "Code 128": 13,
+    "QR Code": 4
+  },
+  "scenes": [
+    {
+      "key": "esl",
+      "order": 1,
+      "slug": "01_esl_shelf_far",
+      "clip": "01_esl_shelf_far_1080p30.mp4",
+      "title_zh": "货架 ESL · 远距",
+      "title_en": "SHELF-EDGE ESL / FAR TO CLOSE",
+      "challenge": "小目标 1D 码 · 货架纹理干扰 · 手持横移 · 变焦",
+      "duration_s": 34.0,
+      "fps": 30,
+      "frames": 1020,
+      "seed": 101,
+      "phases": [
+        {
+          "id": "FAR",
+          "t0": 0.0,
+          "t1": 8.0,
+          "zh": "远距 · 全景",
+          "en": "FAR / FULL SHELF"
+        },
+        {
+          "id": "MID",
+          "t0": 8.0,
+          "t1": 16.5,
+          "zh": "中距 · 横移",
+          "en": "MID / LATERAL TRACK"
+        },
+        {
+          "id": "CLOSE-TOP",
+          "t0": 16.5,
+          "t1": 25.5,
+          "zh": "近距 · 上层逐张",
+          "en": "CLOSE / TOP RAIL"
+        },
+        {
+          "id": "CLOSE-BOTTOM",
+          "t0": 25.5,
+          "t1": 34.0,
+          "zh": "近距 · 下层逐张",
+          "en": "CLOSE / BOTTOM RAIL"
+        }
+      ],
+      "targets": [
+        {
+          "id": "E01",
+          "placement": "top-left",
+          "symbology": "EAN-13",
+          "text": "2001000000012",
+          "text_hex": "32303031303030303030303132"
+        },
+        {
+          "id": "E02",
+          "placement": "top-mid-left",
+          "symbology": "Code 128",
+          "text": "ESL-T2",
+          "text_hex": "45534c2d5432"
+        },
+        {
+          "id": "E03",
+          "placement": "top-mid-right",
+          "symbology": "EAN-13",
+          "text": "2001000000036",
+          "text_hex": "32303031303030303030303336"
+        },
+        {
+          "id": "E04",
+          "placement": "top-right",
+          "symbology": "Code 128",
+          "text": "ESL-T4",
+          "text_hex": "45534c2d5434"
+        },
+        {
+          "id": "E05",
+          "placement": "middle-left",
+          "symbology": "Code 128",
+          "text": "ESL-M1",
+          "text_hex": "45534c2d4d31"
+        },
+        {
+          "id": "E06",
+          "placement": "middle-mid-left",
+          "symbology": "EAN-13",
+          "text": "2001000000067",
+          "text_hex": "32303031303030303030303637"
+        },
+        {
+          "id": "E07",
+          "placement": "middle-mid-right",
+          "symbology": "Code 128",
+          "text": "ESL-M3",
+          "text_hex": "45534c2d4d33"
+        },
+        {
+          "id": "E08",
+          "placement": "middle-right",
+          "symbology": "EAN-13",
+          "text": "2001000000081",
+          "text_hex": "32303031303030303030303831"
+        },
+        {
+          "id": "E09",
+          "placement": "bottom-left",
+          "symbology": "EAN-13",
+          "text": "2001000000098",
+          "text_hex": "32303031303030303030303938"
+        },
+        {
+          "id": "E10",
+          "placement": "bottom-mid-left",
+          "symbology": "Code 128",
+          "text": "ESL-B2",
+          "text_hex": "45534c2d4232"
+        },
+        {
+          "id": "E11",
+          "placement": "bottom-mid-right",
+          "symbology": "EAN-13",
+          "text": "2001000000111",
+          "text_hex": "32303031303030303030313131"
+        },
+        {
+          "id": "E12",
+          "placement": "bottom-right",
+          "symbology": "Code 128",
+          "text": "ESL-B4",
+          "text_hex": "45534c2d4234"
+        }
+      ]
+    },
+    {
+      "key": "apparel",
+      "order": 2,
+      "slug": "02_plastic_wrap_glare",
+      "clip": "02_plastic_wrap_glare_1080p30.mp4",
+      "title_zh": "塑封反光 · 移动高光",
+      "title_en": "POLY-BAGGED APPAREL / MOVING GLARE",
+      "challenge": "镜面高光 · 膜面褶皱 · 局部对比度下降 · 推近/拉远",
+      "duration_s": 30.0,
+      "fps": 30,
+      "frames": 900,
+      "seed": 202,
+      "phases": [
+        {
+          "id": "WIDE",
+          "t0": 0.0,
+          "t1": 6.0,
+          "zh": "全景 · 9 件同框",
+          "en": "WIDE / 9 ITEMS"
+        },
+        {
+          "id": "R1",
+          "t0": 6.0,
+          "t1": 13.0,
+          "zh": "上排 · 高光扫过",
+          "en": "ROW 1 / GLARE SWEEP"
+        },
+        {
+          "id": "R2",
+          "t0": 13.0,
+          "t1": 20.5,
+          "zh": "中排 · 膜面褶皱",
+          "en": "ROW 2 / FILM CREASES"
+        },
+        {
+          "id": "R3",
+          "t0": 20.5,
+          "t1": 30.0,
+          "zh": "下排 · 拉回全景",
+          "en": "ROW 3 / PULL BACK"
+        }
+      ],
+      "targets": [
+        {
+          "id": "A01",
+          "placement": "row 1 / left",
+          "symbology": "EAN-13",
+          "text": "2002000000019",
+          "text_hex": "32303032303030303030303139"
+        },
+        {
+          "id": "A02",
+          "placement": "row 1 / centre",
+          "symbology": "Code 128",
+          "text": "ORVMB-AW-02",
+          "text_hex": "4f52564d422d41572d3032"
+        },
+        {
+          "id": "A03",
+          "placement": "row 1 / right",
+          "symbology": "QR Code",
+          "text": "https://orvmb.example/a/03",
+          "text_hex": "68747470733a2f2f6f72766d622e6578616d706c652f612f3033"
+        },
+        {
+          "id": "A04",
+          "placement": "row 2 / left",
+          "symbology": "Code 128",
+          "text": "ORVMB-AW-04",
+          "text_hex": "4f52564d422d41572d3034"
+        },
+        {
+          "id": "A05",
+          "placement": "row 2 / centre",
+          "symbology": "EAN-13",
+          "text": "2002000000057",
+          "text_hex": "32303032303030303030303537"
+        },
+        {
+          "id": "A06",
+          "placement": "row 2 / right",
+          "symbology": "QR Code",
+          "text": "https://orvmb.example/a/06",
+          "text_hex": "68747470733a2f2f6f72766d622e6578616d706c652f612f3036"
+        },
+        {
+          "id": "A07",
+          "placement": "row 3 / left",
+          "symbology": "EAN-13",
+          "text": "2002000000071",
+          "text_hex": "32303032303030303030303731"
+        },
+        {
+          "id": "A08",
+          "placement": "row 3 / centre",
+          "symbology": "Code 128",
+          "text": "ORVMB-AW-08",
+          "text_hex": "4f52564d422d41572d3038"
+        },
+        {
+          "id": "A09",
+          "placement": "row 3 / right",
+          "symbology": "EAN-13",
+          "text": "2002000000095",
+          "text_hex": "32303032303030303030303935"
+        }
+      ]
+    },
+    {
+      "key": "lowlight",
+      "order": 3,
+      "slug": "03_lowlight_batch",
+      "clip": "03_lowlight_batch_1080p30.mp4",
+      "title_zh": "低光批量 · 对焦搜索",
+      "title_en": "LOW-LIGHT BATCH / AF HUNT",
+      "challenge": "低照度 · 高 ISO 噪声 · 对焦呼吸 · 局部高光溢出",
+      "duration_s": 32.0,
+      "fps": 30,
+      "frames": 960,
+      "seed": 303,
+      "phases": [
+        {
+          "id": "DARK",
+          "t0": 0.0,
+          "t1": 5.0,
+          "zh": "暗场 · 对焦搜索",
+          "en": "DARK / AF HUNT"
+        },
+        {
+          "id": "SWEEP-1",
+          "t0": 5.0,
+          "t1": 14.0,
+          "zh": "暖光扫过上两排",
+          "en": "TORCH SWEEP / TOP ROWS"
+        },
+        {
+          "id": "SWEEP-2",
+          "t0": 14.0,
+          "t1": 22.0,
+          "zh": "第二次对焦搜索",
+          "en": "AF HUNT / LOWER ROWS"
+        },
+        {
+          "id": "BATCH",
+          "t0": 22.0,
+          "t1": 32.0,
+          "zh": "合焦 · 12 码批量窗口",
+          "en": "LOCKED / 12-CODE BATCH"
+        }
+      ],
+      "targets": [
+        {
+          "id": "L01",
+          "placement": "row 1 / col 1",
+          "symbology": "EAN-13",
+          "text": "2003000000016",
+          "text_hex": "32303033303030303030303136"
+        },
+        {
+          "id": "L02",
+          "placement": "row 1 / col 2",
+          "symbology": "Code 128",
+          "text": "ORVMB-L-02",
+          "text_hex": "4f52564d422d4c2d3032"
+        },
+        {
+          "id": "L03",
+          "placement": "row 1 / col 3",
+          "symbology": "QR Code",
+          "text": "https://orvmb.example/l/03",
+          "text_hex": "68747470733a2f2f6f72766d622e6578616d706c652f6c2f3033"
+        },
+        {
+          "id": "L04",
+          "placement": "row 1 / col 4",
+          "symbology": "EAN-13",
+          "text": "2003000000047",
+          "text_hex": "32303033303030303030303437"
+        },
+        {
+          "id": "L05",
+          "placement": "row 2 / col 1",
+          "symbology": "Code 128",
+          "text": "ORVMB-L-05",
+          "text_hex": "4f52564d422d4c2d3035"
+        },
+        {
+          "id": "L06",
+          "placement": "row 2 / col 2",
+          "symbology": "EAN-13",
+          "text": "2003000000061",
+          "text_hex": "32303033303030303030303631"
+        },
+        {
+          "id": "L07",
+          "placement": "row 2 / col 3",
+          "symbology": "Code 128",
+          "text": "ORVMB-L-07",
+          "text_hex": "4f52564d422d4c2d3037"
+        },
+        {
+          "id": "L08",
+          "placement": "row 2 / col 4",
+          "symbology": "EAN-13",
+          "text": "2003000000085",
+          "text_hex": "32303033303030303030303835"
+        },
+        {
+          "id": "L09",
+          "placement": "row 3 / col 1",
+          "symbology": "QR Code",
+          "text": "https://orvmb.example/l/09",
+          "text_hex": "68747470733a2f2f6f72766d622e6578616d706c652f6c2f3039"
+        },
+        {
+          "id": "L10",
+          "placement": "row 3 / col 2",
+          "symbology": "EAN-13",
+          "text": "2003000000108",
+          "text_hex": "32303033303030303030313038"
+        },
+        {
+          "id": "L11",
+          "placement": "row 3 / col 3",
+          "symbology": "Code 128",
+          "text": "ORVMB-L-11",
+          "text_hex": "4f52564d422d4c2d3131"
+        },
+        {
+          "id": "L12",
+          "placement": "row 3 / col 4",
+          "symbology": "EAN-13",
+          "text": "2003000000122",
+          "text_hex": "32303033303030303030313232"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "EAN-13 values use GS1 restricted-circulation prefix 200 so test codes cannot collide with live retail items.",
+    "QR payloads use the reserved .example TLD and are not live URLs.",
+    "All frames are synthetically rendered; the shelf plate is a CC0 photograph. See docs/fact-check.md and README.md."
+  ]
+}

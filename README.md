@@ -134,6 +134,21 @@ A synthetic still-image dataset and benchmark for Dynamsoft Barcode Reader, Scan
 
 ---
 
+### 8. [live-camera-video-benchmark](./synthetic-benchmark/video/)
+
+A static browser benchmark comparing Dynamsoft Barcode Reader Web and Scandit Data Capture Web on the same image, video-file, and live camera/Virtual Camera inputs.
+
+| Field | Details |
+|:------|:--------|
+| Live benchmark page | [ORVMB Compare Lab](https://dynamsoft.github.io/datasets-from-dynamsoft/synthetic-benchmark/video/) |
+| Modes | Image file · Video file (sampled playback) · Live camera (native stream callbacks via [yushulx/virtual-camera](https://github.com/yushulx/virtual-camera) or a real camera) |
+| Sample video | `orvmb.mp4` — AI-generated 96 s, 1920×1080, 30 fps clip with 3 scenes |
+| Ground truth | `orvmb.gt.json` — 33 targets (16 EAN-13, 13 Code 128, 4 QR Code), 0 distractors, text-only scoring |
+| Recorded Live result | Dynamsoft 11.6.6000: **33/33**, 4 false reads, first target 0.77 s, all 33 by 70.33 s · Scandit 8.7.5: **33/33**, 1 false read, first target 0.51 s, all 33 by 71.62 s |
+| SDK loading / licenses | Web SDK JS/WASM loaded from jsDelivr CDN; no Scandit key bundled — paste your own Web key in Settings (bundled Dynamsoft key is a 24-hour trial) |
+
+---
+
 ## Purpose
 
 These datasets are intended for:

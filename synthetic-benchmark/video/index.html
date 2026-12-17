@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORVMB Compare Lab — Dynamsoft vs Scandit</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <!-- Online SDK bundles (jsDelivr CDN): keeps the repo small and always ships current Web SDK builds. -->
+  <script>
+    window.__ORVMB_CDN__ = {
+      dynamsoft: "11.6.6000",
+      scandit: "8.7.5",
+      jsdelivr: "https://cdn.jsdelivr.net/npm/"
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/dynamsoft-barcode-reader-bundle@11.6.6000/dist/dbr.bundle.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "@scandit/web-datacapture-core": "https://cdn.jsdelivr.net/npm/@scandit/web-datacapture-core@8.7.5/build/js/index.js",
+      "@scandit/web-datacapture-barcode": "https://cdn.jsdelivr.net/npm/@scandit/web-datacapture-barcode@8.7.5/build/js/index.js",
+      "@scandit/web-datacapture-core/": "https://cdn.jsdelivr.net/npm/@scandit/web-datacapture-core@8.7.5/",
+      "@scandit/web-datacapture-barcode/": "https://cdn.jsdelivr.net/npm/@scandit/web-datacapture-barcode@8.7.5/"
+    }
+  }
+  </script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="brand-text">
+        <h1>ORVMB <em>Compare Lab</em></h1>
+        <p>Dynamsoft Barcode Reader <span>vs</span> Scandit Data Capture · image, video &amp; live stream</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="sdk-pill sdk-dyn" id="pill-dynamsoft" title="Dynamsoft Barcode Reader Web SDK">
+        <span class="dot"></span>
+        <div><b>Dynamsoft</b><small id="status-dynamsoft">Initializing…</small></div>
+      </div>
+      <div class="sdk-pill sdk-snd" id="pill-scandit" title="Scandit Data Capture SDK for Web">
+        <span class="dot"></span>
+        <div><b>Scandit</b><small id="status-scandit">Initializing…</small></div>
+      </div>
+      <button class="icon-btn" id="btn-settings" type="button" title="License keys, sampling &amp; about">⚙ Settings</button>
+    </div>
+  </header>
+
+  <section class="license-warning" id="license-warning" hidden>
+    <span class="lw-icon">!</span>
+    <div><b>SDK initialization issue</b><span id="license-warning-text"></span></div>
+    <button class="ghost-btn" id="license-warning-settings" type="button">Open Settings</button>
+  </section>
+
+  <section class="source-panel" aria-label="Source selection">
+    <div class="mode-tabs" role="tablist" aria-label="Input mode">
+      <button class="mode-tab" type="button" role="tab" data-mode="image" aria-selected="false">
+        <span class="mode-ico">▧</span><span><b>Image file</b><small>single frame</small></span>
+      </button>
+      <button class="mode-tab active" type="button" role="tab" data-mode="video" aria-selected="true">
+        <span class="mode-ico">▶</span><span><b>Video file</b><small>play + analyze</small></span>
+      </button>
+      <button class="mode-tab" type="button" role="tab" data-mode="live" aria-selected="false">
+        <span class="mode-ico">◉</span><span><b>Live video</b><small>camera / virtual cam</small></span>
+      </button>
+    </div>
+    <div class="source-inputs">
+      <div class="source-pane" data-pane="image">
+        <button class="outline-btn" id="btn-choose-image" type="button">Choose image…</button>
+        <span class="source-meta" id="image-name">No image loaded</span>
+        <span class="hint">PNG / JPG / WebP · or drop an image anywhere</span>
+      </div>
+      <div class="source-pane" data-pane="video">
+        <button class="outline-btn" id="btn-choose-video" type="button">Choose video…</button>
+        <span class="source-meta">Local samples:</span>
+        <div class="sample-chips" id="sample-videos"><span class="hint">Scanning local videos…</span></div>
+        <span class="source-meta dim" id="video-name"></span>
+      </div>
+      <div class="source-pane" data-pane="live">
+        <label class="select-wrap" for="camera-select">Camera</label>
+        <select id="camera-select" class="select-input"><option value="">Default camera</option></select>
+        <button class="outline-btn" id="btn-refresh-cameras" type="button" title="Refresh camera list">↻</button>
+        <span class="hint">Pick your virtual camera (Codepool / OBS) after granting camera permission once.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="gt-panel" id="gt-panel" aria-label="Ground truth">
+    <div class="gt-left">
+      <span class="gt-badge">GT</span>
+      <div class="gt-text">
+        <b id="gt-name">No ground truth loaded</b>
+        <small id="gt-note">No ground truth → visual comparison only. No report will be generated.</small>
+      </div>
+    </div>
+    <div class="gt-actions">
+      <label class="check" id="gt-boxes-label" title="Draw ground-truth target boxes when the GT includes per-frame boxes">
+        <input type="checkbox" id="chk-gt-boxes" checked disabled> Show GT target boxes
+      </label>
+      <button class="ghost-btn" id="btn-import-gt" type="button">Import GT JSON</button>
+      <button class="ghost-btn" id="btn-clear-gt" type="button" hidden>Clear GT</button>
+    </div>
+  </section>
+
+  <section class="control-panel" id="control-panel" aria-label="Playback and analysis controls">
+    <div class="controls controls-image" data-controls="image">
+      <button class="primary-btn" id="btn-analyze-image" type="button" disabled>Analyze image</button>
+      <span class="hint">One image → both SDKs analyze the same pixels; overlays and result bars update instantly.</span>
+    </div>
+    <div class="controls controls-video" data-controls="video">
+      <button class="primary-btn" id="btn-run-video" type="button" disabled><span class="play-ico">▶</span> Run comparison</button>
+      <button class="ghost-btn" id="btn-pause-video" type="button" disabled>Pause</button>
+      <button class="ghost-btn" id="btn-stop-video" type="button" disabled>Stop &amp; finish</button>
+      <button class="ghost-btn" id="btn-analyze-frame" type="button" disabled>Analyze frame</button>
+      <div class="transport">
+        <button class="icon-btn" id="btn-prev-frame" type="button" title="Step back one frame" disabled>◀</button>
+        <input type="range" id="video-seek" min="0" max="0" step="0.001" value="0" aria-label="Video position" disabled>
+        <button class="icon-btn" id="btn-next-frame" type="button" title="Step forward one frame" disabled>▶</button>
+        <span class="timecode" id="video-time">00:00.00 / 00:00.00</span>
+      </div>
+      <label class="select-wrap">Speed
+        <select id="video-speed" class="select-input">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+        </select>
+      </label>
+      <label class="select-wrap">Sample
+        <select id="sample-interval-video" class="select-input">
+          <option value="200">200 ms</option><option value="400" selected>400 ms</option><option value="600">600 ms</option><option value="1000">1000 ms</option>
+        </select>
+      </label>
+    </div>
+    <div class="controls controls-live" data-controls="live">
+      <button class="primary-btn" id="btn-run-live" type="button" disabled><span class="live-dot"></span> Start live comparison</button>
+      <button class="ghost-btn" id="btn-stop-live" type="button" disabled>Stop &amp; finish</button>
+      <span class="hint" id="live-hint"><b>Native stream callbacks:</b> Dynamsoft uses CameraEnhancer + startCapturing; Scandit uses Camera + BarcodeBatch. Select a camera/virtual camera and click Start. Uncheck one SDK in the headers to run a single native pipeline.</span>
+    </div>
+    <div class="dbr-mode" title="Dynamsoft Barcode Reader preset template. All barcode formats (BF_ALL) stay enabled.">
+      <span class="dbr-tag">D</span>
+      <label class="select-wrap" for="dbr-template">DBR template
+        <select id="dbr-template" class="select-input">
+          <option value="ReadBarcodes_SpeedFirst">SpeedFirst · fast</option>
+          <option value="ReadBarcodes_Default">Default · balanced</option>
+          <option value="ReadSingleBarcode">Single barcode · fastest</option>
+          <option value="ReadBarcodes_Balance">Balance · slow</option>
+          <option value="ReadBarcodes_ReadRateFirst">ReadRateFirst · slowest</option>
+        </select>
+      </label>
+      <span class="hint dbr-hint" id="dbr-template-hint">SpeedFirst caps hard frames at ~500 ms.</span>
+    </div>
+  </section>
+
+  <main class="stage" id="stage">
+    <div class="duel">
+      <article class="side side-dyn" id="side-dynamsoft">
+        <header class="side-head">
+          <div class="side-title">
+            <div class="side-logo">D</div>
+            <div><h2>Dynamsoft <span>Barcode Reader</span></h2><small id="dyn-version">Web SDK · initializing…</small></div>
+          </div>
+          <div class="side-head-right">
+            <div class="side-chips">
+              <span class="chip" id="dyn-ms">— ms</span>
+              <span class="chip" id="dyn-count">0 codes</span>
+            </div>
+            <label class="sdk-toggle" title="Run Dynamsoft in the next comparison">
+              <input type="checkbox" id="enable-dynamsoft" checked>
+              <span id="enable-dynamsoft-label">Loading…</span>
+            </label>
+          </div>
+        </header>
+        <div class="canvas-wrap" id="wrap-dynamsoft">
+          <canvas id="canvas-dynamsoft" width="1280" height="720"></canvas>
+          <div class="empty-state" id="empty-dynamsoft">
+            <div class="empty-icon">▧</div>
+            <b>Load an image, video or live stream</b>
+            <span>Dynamsoft detections and overlays appear here.</span>
+          </div>
+          <div class="sdk-off-state" aria-hidden="true">
+            <div class="off-icon">D</div>
+            <b id="off-dynamsoft-title">Dynamsoft disabled</b>
+            <span id="off-dynamsoft-text">Not rendered and not decoded in this run. Tick “Enabled” in the header to include it.</span>
+          </div>
+          <div class="frame-badge" id="badge-dynamsoft" hidden></div>
+        </div>
+        <div class="result-bar">
+          <div class="result-head"><b>Current frame</b><span id="dyn-frame-info">No frame analyzed yet</span></div>
+          <div class="det-list" id="dyn-results"><div class="result-empty">Detections will appear here after analysis.</div></div>
+          <div class="side-foot"><span id="dyn-foot-unique">Session: 0 detections · 0 unique</span><span id="dyn-foot-gt" class="gt-foot" hidden>GT targets 0 / 0</span></div>
+        </div>
+      </article>
+
+      <div class="vs-rail" aria-hidden="true"><span>VS</span></div>
+
+      <article class="side side-snd" id="side-scandit">
+        <header class="side-head">
+          <div class="side-title">
+            <div class="side-logo">S</div>
+            <div><h2>Scandit <span>Data Capture</span></h2><small id="snd-version">Web SDK · initializing…</small></div>
+          </div>
+          <div class="side-head-right">
+            <div class="side-chips">
+              <span class="chip" id="snd-ms">— ms</span>
+              <span class="chip" id="snd-count">0 codes</span>
+            </div>
+            <label class="sdk-toggle" title="Run Scandit in the next comparison">
+              <input type="checkbox" id="enable-scandit" checked>
+              <span id="enable-scandit-label">Loading…</span>
+            </label>
+          </div>
+        </header>
+        <div class="canvas-wrap" id="wrap-scandit">
+          <canvas id="canvas-scandit" width="1280" height="720"></canvas>
+          <div class="empty-state" id="empty-scandit">
+            <div class="empty-icon">▧</div>
+            <b>Load an image, video or live stream</b>
+            <span>Scandit detections and overlays appear here.</span>
+          </div>
+          <div class="sdk-off-state" aria-hidden="true">
+            <div class="off-icon">S</div>
+            <b id="off-scandit-title">Scandit disabled</b>
+            <span id="off-scandit-text">Not rendered and not decoded in this run. Tick “Enabled” in the header to include it.</span>
+          </div>
+          <div class="frame-badge" id="badge-scandit" hidden></div>
+        </div>
+        <div class="result-bar">
+          <div class="result-head"><b>Current frame</b><span id="snd-frame-info">No frame analyzed yet</span></div>
+          <div class="det-list" id="snd-results"><div class="result-empty">Detections will appear here after analysis.</div></div>
+          <div class="side-foot"><span id="snd-foot-unique">Session: 0 detections · 0 unique</span><span id="snd-foot-gt" class="gt-foot" hidden>GT targets 0 / 0</span></div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <section class="session-bar" id="session-bar" aria-live="polite">
+    <div class="session-left">
+      <span class="status-dot" id="session-dot"></span>
+      <div><b id="session-title">Ready</b><small id="session-sub">Choose a local sample video (with ground truth), or load your own media.</small></div>
+    </div>
+    <div class="session-right">
+      <span class="gt-hint" id="session-gt-hint">No ground truth — visual comparison only.</span>
+      <button class="ghost-btn" id="btn-view-report" type="button" hidden>View report</button>
+      <button class="primary-btn" id="btn-generate-report" type="button" disabled hidden>Generate report</button>
+    </div>
+  </section>
+</div>
+
+<!-- Report modal -->
+<dialog id="report-dialog" class="modal report-modal">
+  <div class="modal-head">
+    <div><b>Comparison report</b><small id="report-sub">—</small></div>
+    <div class="modal-actions">
+      <a class="ghost-btn" id="report-open-link" target="_blank" rel="noopener" hidden>Open report ↗</a>
+      <button class="ghost-btn" id="report-download-html" type="button">Download HTML</button>
+      <button class="ghost-btn" id="report-download-json" type="button">Download JSON</button>
+      <button class="icon-btn" id="report-close" type="button" aria-label="Close report">✕</button>
+    </div>
+  </div>
+  <iframe id="report-frame" title="Comparison report" sandbox="allow-same-origin"></iframe>
+</dialog>
+
+<!-- Settings modal -->
+<dialog id="settings-dialog" class="modal settings-modal">
+  <form method="dialog" id="settings-form">
+    <div class="modal-head">
+      <div><b>Settings</b><small>License keys &amp; defaults · saved in this browser, reload to apply</small></div>
+      <button class="icon-btn" id="settings-close" type="button" aria-label="Close settings">✕</button>
+    </div>
+    <div class="settings-body">
+      <label class="field"><span>Dynamsoft license key <small>(optional · leave blank for the bundled 24-hour trial; apply for your own 30-day trial key to replace it)</small></span>
+        <textarea id="set-dyn-key" rows="2" spellcheck="false" autocomplete="off" placeholder="Leave blank to use the bundled 24-hour trial key"></textarea></label>
+      <label class="field"><span>Scandit license key <small>(required for Scandit · use a Web-platform key; no default key is bundled)</small></span>
+        <textarea id="set-snd-key" rows="4" spellcheck="false" autocomplete="off" placeholder="Paste your Scandit Web SDK license key"></textarea></label>
+      <label class="field"><span>Default sample interval (ms)</span>
+        <select id="set-interval" class="select-input">
+          <option value="200">200</option><option value="400">400</option><option value="600">600</option><option value="1000">1000</option>
+        </select></label>
+      <p class="hint">Keys are stored only in this browser's <code>localStorage</code> and are never uploaded. Without a Scandit key, the app runs in Dynamsoft-only mode. The bundled Dynamsoft key is a 24-hour trial; for longer use, request your own trial license (30-day) and paste it here.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="settings-reset" type="button">Reset overrides</button>
+      <span class="spacer"></span>
+      <button class="ghost-btn" id="settings-cancel" type="button">Cancel</button>
+      <button class="primary-btn" id="settings-save" type="button">Save &amp; reload</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+<input type="file" id="file-image" accept="image/*" hidden>
+<input type="file" id="file-video" accept="video/*,.mp4,.webm,.mov,.m4v" hidden>
+<input type="file" id="file-gt" accept=".json,application/json" hidden>
+
+<video id="source-video" hidden muted playsinline preload="auto"></video>
+<video id="live-video" hidden muted playsinline autoplay></video>
+<img id="source-image" hidden alt="">
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
