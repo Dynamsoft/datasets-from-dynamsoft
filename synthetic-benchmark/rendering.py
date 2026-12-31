@@ -204,7 +204,7 @@ def render_symbol(canvas, specification, png, box, effects, tier, rng, count,
     pitch = None
     pixel_scale = None
     if capture is not None and capture.get("module_size"):
-        # BWIPP's regular grid is scaled in whole pixels. MaxiCode uses a hexagonal
+        # SymbolGen's regular grid is scaled in whole pixels. MaxiCode uses a hexagonal
         # grid drawn to physical dimensions, so estimate its horizontal pitch.
         pitch = width / 30 if fmt == "MAXICODE" else raster_scale
         pixel_scale = capture["module_size"] / pitch

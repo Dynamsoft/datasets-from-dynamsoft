@@ -273,7 +273,7 @@ def generate(count, seed, jobs, output):
     plan = make_plan(count, seed)
     inventory = {"schema": SCHEMA, "seed": seed, "images": count, "jpeg_quality": JPEG_QUALITY,
                  "python": platform.python_version(), "numpy": np.__version__, "opencv": cv2.__version__,
-                 "bwip_js": "4.11.4", "background_sha256": asset_hashes(), "similarity_rule": SIMILARITY_RULE,
+                 "symbolgen": "0.4.0", "background_sha256": asset_hashes(), "similarity_rule": SIMILARITY_RULE,
                  "quality_rule": QUALITY_RULE, "geometry_rule": GEOMETRY_RULE}
     counters = {"by_format": Counter(), "by_directory": Counter(), "by_scenario": Counter(), "by_effect": Counter(),
                 "by_background": Counter(), "by_symbol_count": Counter(), "by_composition": Counter(),

@@ -165,13 +165,13 @@ annotated symbols.
 | Postal | KIX, POSTNET, Royal Mail (RM4SCC), USPS Intelligent Mail |
 | 2D | Aztec, Data Matrix, DotCode, MaxiCode (mode 4), Micro QR, PDF417, QR Code |
 
-Seeded layouts compose BWIPP-generated labels over reusable scenes of packaging,
+Seeded layouts compose SymbolGen-generated labels over reusable scenes of packaging,
 paper, fabric, and work surfaces. Images vary in payload, label placement, view,
 framing, and background crop. Isolated and combined capture effects cover
 perspective, rotation, defocus and motion blur, low resolution and contrast,
 noise, JPEG compression, partial occlusion, uneven illumination, and glare.
 The manifest records the JPEG hash, seed, applied effects, and each symbol's
-format, payload, and final-image quadrilateral. [BWIPP via bwip-js](https://github.com/metafloor/bwip-js/)
+format, payload, and final-image quadrilateral. Labels are rendered by [SymbolGen](https://github.com/yushulx/symbolgen), bundled in `vendor/symbolgen/`.
 
 The generator bounds projected shape distortion, preserves QR and Micro QR
 finder patterns, and limits synthetic occlusion to 22% of a symbol. Blur and
