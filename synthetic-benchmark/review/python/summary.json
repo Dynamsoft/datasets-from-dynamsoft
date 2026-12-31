@@ -8,7 +8,7 @@
     "python": "3.14.4",
     "numpy": "2.5.4",
     "opencv": "5.0.0",
-    "symbolgen": "0.4.0",
+    "symbolgen": "0.4.1",
     "background_sha256": {
       "atlas.png": "820588834ad282329b6b5072273899fc803649f47298051305b58956465b0f9a",
       "scenes-atlas-1.png": "a5016a5c82b34176c60bde840a64b7755ff007c4adbe42a90bfa5554ffb01e6a",
